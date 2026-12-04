@@ -58,7 +58,7 @@
                                 <div class="p-5">
                                     <div class="text-center">
                                         <h1 class="h4 text-gray-900 mb-4">Bem vindo!</h1>
-                                        <?php if (isset($_GET["erro"])): ?><p class="text-danger" role="alert">Usuario ou senha incorretos.</p><?php endif; ?>
+                                        <p id="login-error" class="text-danger" role="alert" hidden>Usuario ou senha incorretos.</p>
                                     </div>
                                     <form class="user" action="logar.php" method="POST">
                                         <div class="form-group">
@@ -123,6 +123,7 @@
     <link rel="prefetch" href="index.php">
     <link rel="prefetch" href="js/system-system.js">
 
+<script>if (new URLSearchParams(window.location.search).has("erro")) { document.getElementById("login-error").hidden = false; }</script>
 </body>
 
 </html>
