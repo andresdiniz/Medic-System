@@ -37,13 +37,14 @@ A revisao encontrou um token de acesso do ChatPro gravado diretamente em arquivo
 5. A chave antiga do servico de validacao de e-mail tambem esteve versionada no JavaScript; revogue/rotacione-a no provedor correspondente.
 6. A chave antiga do Portal da Transparencia tambem esteve versionada em PHP/JavaScript; rotacione-a e configure a nova em `PORTAL_TRANSPARENCIA_API_KEY`.
 
-A integracao ChatPro ainda precisa ser migrada integralmente para ler `CHATPRO_API_TOKEN` do ambiente e seus endpoints precisam exigir sessao autenticada. Nao considere a integracao protegida ate concluir esses passos.
+A integracao ChatPro agora le o token do ambiente e os endpoints PHP existentes exigem sessao autenticada. Ainda e obrigatoria a rotacao do token exposto anteriormente e a revisao de permissoes por perfil.
 
 ## Itens que ainda exigem validacao
 
 - Revisar autorizacao por perfil (`GER`, `ATD`, `MED`) em cada endpoint; os endpoints exigem sessao autenticada, mas ainda nao aplicam uma matriz de permissao por acao.
 - Validar a tabela `recuvery`, indices, unicidade dos tokens e politica de limpeza de tokens expirados.
 - Adicionar protecao CSRF nas operacoes autenticadas que alteram dados.
+- Implementar limitacao de tentativas de login e protecao contra brute force.
 - Revisar controle de acesso por perfil (`GER`, `ATD`, `MED`) em cada operacao, nao apenas na exibicao dos menus.
 - Revisar dados pessoais/de saude, auditoria, backups, retencao e requisitos LGPD.
 - Executar testes de integracao em ambiente de homologacao com uma copia do banco.
