@@ -1,8 +1,7 @@
 <?php
 
-$email = $_POST['email'];
-$email = filter_var($email, FILTER_SANITIZE_EMAIL);
-$reset = $_POST['reset'];
+$email = filter_var(trim((string) ($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+$reset = $_POST['reset'] ?? null;
 
 if (isset($reset)) {
     if ($email !== false) {
@@ -30,7 +29,13 @@ if (isset($reset)) {
         $mysqli->close();
         
         // Enviar um email para o usuário com um link para a página de redefinição de senha
-        $link_redefinicao = "https://fzconsignados.com.br/dashboard/painel/dashboard/redefinir-senha.php?token=$token";
+        $baseUrl = rtrim((string) getenv('APP_BASE_URL'), '/');
+        if ($baseUrl === '') {
+            error_log('Medic-System: APP_BASE_URL nao configurada; link de recuperacao nao enviado.');
+            http_response_code(503);
+            exit('Recuperacao de senha temporariamente indisponivel.');
+        }
+        $link_redefinicao = $baseUrl . "/redefinir-senha.php?token=" . rawurlencode($token);
         $subject = 'Sistema Clinica';
         
         
@@ -92,14 +97,14 @@ if (isset($reset)) {
         mail($email, $subject, $corpo3, $headers);
 
         echo ("<script language='javascript' type='text/javascript'>
-                                    alert('Email enviado, verifique seu email');window.location
+                                    alert('Se o email estiver cadastrado, enviaremos um link de recuperacao.');window.location
                                     .href='login.html';</script>");
                                     die();
         } else {
             // no rows in the result
 
             echo ("<script language='javascript' type='text/javascript'>
-                                    alert('Email não localizado na base de usuarios, verifique!');window.location
+                                    alert('Se o email estiver cadastrado, enviaremos um link de recuperacao.');window.location
                                     .href='login.html';</script>");
                                     die();
         }
