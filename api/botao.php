@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../auth.php';
+app_require_login(true);
 
 $curl = curl_init();
 
