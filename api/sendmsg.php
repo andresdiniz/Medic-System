@@ -1,4 +1,7 @@
 <?php
+$chatproToken = getenv('CHATPRO_API_TOKEN');
+if (!$chatproToken) { http_response_code(503); exit('Integracao ChatPro nao configurada.'); }
+
 $curl = curl_init();
 
 curl_setopt_array($curl, [
@@ -11,7 +14,7 @@ curl_setopt_array($curl, [
   CURLOPT_CUSTOMREQUEST => "POST",
   CURLOPT_POSTFIELDS => "{\"number\":\"11969074307\",\"message\":\"Olá testando API\"}",
   CURLOPT_HTTPHEADER => [
-    "Authorization: 9ff9f5c4f95376455fdeae1890735260",
+    "Authorization: " . $chatproToken,
     "accept: application/json",
     "content-type: application/json"
   ],
