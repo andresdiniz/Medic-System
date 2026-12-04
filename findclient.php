@@ -294,8 +294,11 @@ if ($margem !== null) {
                             </div>
                         </div>
                     </form>
-                    <input type="submit" name="margem" value="Margen"> 
-                    <button onclick="in100()" >Margem</button>
+                    <form action="findclient.php" method="post" class="mt-3">
+                        <label for="cpf-margem">CPF para consulta de margem</label>
+                        <input type="text" id="cpf-margem" name="cpf" class="form-control" inputmode="numeric" maxlength="14" required>
+                        <button type="submit" name="margem" value="1" class="btn btn-primary mt-2">Consultar margem</button>
+                    </form>
                 </div>
                 <!-- /.container-fluid -->
 
