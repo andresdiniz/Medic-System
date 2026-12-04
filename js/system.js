@@ -1,5 +1,14 @@
 // Login page behavior only. Never persist passwords in browser storage.
 (function () {
+    // Remove credentials left by the previous remember-me implementation.
+    try {
+        localStorage.removeItem('username');
+        localStorage.removeItem('password');
+        localStorage.removeItem('remember');
+    } catch (error) {
+        // Storage can be unavailable in restricted browser contexts.
+    }
+
     var password = document.getElementById('exampleInputPassword');
     var eye = document.getElementById('olho');
 
