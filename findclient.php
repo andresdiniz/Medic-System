@@ -2,42 +2,64 @@
 require "permissoes.php";
 $mysqli = conectadb();
 
-$margem = $_POST['margem'];
+$margem = $_POST['margem'] ?? null;
 
-if(isset($margem)){
-$cpf = '34323635672'; // CPF of the beneficiary
-$tipo = ''; // optional parameter to filter by type of consignment
-$competencia = '202301'; // reference month and year of the margin
-$pagina = '1'; // page number of the result set
+if ($margem !== null) {
+    $cpf = preg_replace('/\\D+/', '', (string) ($_POST['cpf'] ?? ''));
+    $apiKey = getenv('PORTAL_TRANSPARENCIA_API_KEY');
 
-$url = "https://www.portaltransparencia.gov.br/api-de-dados/margem-disponivel?cpf=$cpf&tipo=$tipo&competencia=$competencia&pagina=$pagina";
+    if (strlen($cpf) !== 11) {
+        http_response_code(422);
+        exit('Informe um CPF valido para consultar a margem.');
+    }
+    if (!$apiKey) {
+        error_log('Medic-System: PORTAL_TRANSPARENCIA_API_KEY nao configurada.');
+        http_response_code(503);
+        exit('Consulta de margem temporariamente indisponivel.');
+    }
 
-$headers = array(
-  'chave-api-dados: 65191aa3d37024dd6c8b17c5968dfd73', // replace with your API key
-);
+    $tipo = '';
+    $competencia = date('Ym');
+    $pagina = '1';
+    $url = 'https://www.portaltransparencia.gov.br/api-de-dados/margem-disponivel?' . http_build_query([
+        'cpf' => $cpf,
+        'tipo' => $tipo,
+        'competencia' => $competencia,
+        'pagina' => $pagina,
+    ]);
 
-$curl = curl_init();
+    $headers = ['chave-api-dados: ' . $apiKey];
+    $curl = curl_init();
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $url,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_CONNECTTIMEOUT => 10,
+    ]);
+    $response = curl_exec($curl);
 
-curl_setopt_array($curl, array(
-  CURLOPT_URL => $url,
-  CURLOPT_RETURNTRANSFER => true,
-  CURLOPT_HTTPHEADER => $headers,
-));
+    if ($response === false) {
+        error_log('Medic-System Transparency API request failed: ' . curl_error($curl));
+        curl_close($curl);
+        http_response_code(502);
+        exit('Falha ao consultar o servico externo.');
+    }
 
-$response = curl_exec($curl);
+    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    curl_close($curl);
+    if ($status < 200 || $status >= 300) {
+        http_response_code(502);
+        exit('O servico externo nao concluiu a consulta.');
+    }
 
-if (curl_errno($curl)) {
-  echo 'Error: ' . curl_error($curl);
-  exit;
+    $data = json_decode($response, true);
+    if (!is_array($data)) {
+        http_response_code(502);
+        exit('Resposta invalida do servico externo.');
+    }
+    print_r($data);
 }
-
-$data = json_decode($response, true);
-
-curl_close($curl);
-
-print_r($data);
-}
-
 ?>
 
 
