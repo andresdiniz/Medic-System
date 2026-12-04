@@ -35,47 +35,7 @@
 
     <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
 
-<script>
-    window.document.cookie = "login=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-	window.onload = localizarUsuario();
-    function localizarUsuario(){
-        if (window.navigator && window.navigator.geolocation) {
-            var geolocation = window.navigator.geolocation;
-            geolocation.getCurrentPosition(sucesso, erro);
-        } else {
-            alert('Geolocation is not supported in your browser.')
-        }
-    }
-    
-    function sucesso(posicao){
-        console.log(posicao);
-        var latitude = posicao.coords.latitude;
-        var longitude = posicao.coords.longitude; 
-        var precisao = posicao.coords.accuracy;	 
-        sessionStorage.setItem('latitude', latitude);
-        sessionStorage.setItem('longitude', longitude);
-        sessionStorage.setItem('precisao', precisao);
-        // JavaScript code
-        $(document).ready(function(){    
-            $.ajax({
-                url: "permissoes.php",
-                contentType:'application/json',
-                datType:'json',
-                type:'post',
-                data: {latitude: latitude, longitude: longitude, precisao: precisao},
-                success: function(data) {
-                    console.log("Data has been sent to the server");
-                }
-            });
-        });
-    }
-    
-    function erro(error){
-        console.log(error)
-    }
-    
-        
-</script>
+
         
 
 </head>
@@ -98,18 +58,19 @@
                                 <div class="p-5">
                                     <div class="text-center">
                                         <h1 class="h4 text-gray-900 mb-4">Bem vindo!</h1>
+                                        <?php if (isset($_GET["erro"])): ?><p class="text-danger" role="alert">Usuario ou senha incorretos.</p><?php endif; ?>
                                     </div>
                                     <form class="user" action="logar.php" method="POST">
                                         <div class="form-group">
                                             <label for="user">Nome de Usuario:</label>
-                                                <input type="text" name="user" class="form-control form-control-user"
+                                                <input type="text" name="user" autocomplete="username" class="form-control form-control-user"
                                                     id="exampleInputEmail" aria-describedby="emailHelp"
                                                     placeholder="Entre com o nome de usuario..." required>
                                         </div>
                                         <div class="form-group">
                                             <label for="pwd">Senha:</label><span class="input-group-addon">
                                             <div class="viewpass">
-                                                <input name="pwd" type="password" class="form-control form-control-user "
+                                                <input name="pwd" type="password" autocomplete="current-password" class="form-control form-control-user "
                                                     id="exampleInputPassword" placeholder="Password" required >
                                                 <span class="lnr lnr-eye" id="olho"></span>
                                             </div>
