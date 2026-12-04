@@ -18,8 +18,12 @@ try {
     $stmt->close();
 
     // O token so pode ser usado enquanto a data de expiracao estiver no futuro.
-    $valido = $recuperacao
-        && strtotime((string) $recuperacao['dataexpiracao']) > time();
+    $timezone = new DateTimeZone('America/Sao_Paulo');
+    $agora = new DateTimeImmutable('now', $timezone);
+    $expiracao = $recuperacao
+        ? new DateTimeImmutable((string) $recuperacao['dataexpiracao'], $timezone)
+        : null;
+    $valido = $expiracao !== null && $expiracao > $agora;
 
     if (!$valido) {
         http_response_code(400);
