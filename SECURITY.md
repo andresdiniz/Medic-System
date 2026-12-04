@@ -11,6 +11,8 @@
 - `logout.php` encerra a sessao no servidor.
 - `redefinir-senha.php` agora rejeita tokens expirados e elimina o token apos uma troca de senha bem-sucedida.
 - Foi adicionado `.env.example`; valores reais devem ficar somente no ambiente do servidor.
+- Os endpoints PHP da integracao ChatPro e `autoloader.php` agora exigem sessao autenticada e leem `CHATPRO_API_TOKEN` do ambiente.
+- O fluxo de recuperacao usa `APP_BASE_URL`, evita revelar se um e-mail esta cadastrado e rejeita tokens expirados ou ja utilizados.
 
 ## Configuracao obrigatoria no servidor
 
@@ -22,18 +24,18 @@ Configure `APP_BASE_URL` com a URL publica correta para os links de recuperacao 
 
 ## Acao urgente: credencial do ChatPro
 
-A revisao encontrou um token de acesso do ChatPro gravado diretamente em arquivos PHP versionados, incluindo arquivos na raiz e em `api/`. Como o repositorio e publico, trate esse token como comprometido:
+A revisao encontrou um token de acesso do ChatPro gravado diretamente em arquivos PHP versionados, incluindo arquivos na raiz e em `api/`. Os arquivos ativos foram alterados para ler `CHATPRO_API_TOKEN` do ambiente, mas o valor antigo continua no historico Git. Como o repositorio e publico, trate esse token como comprometido:
 
 1. Revogue/rotacione o token no painel do ChatPro imediatamente.
 2. Configure o token novo como variavel de ambiente `CHATPRO_API_TOKEN` no servidor.
-3. Remova o token antigo de todos os arquivos e historico Git; apagar apenas a linha atual nao apaga o segredo dos commits anteriores.
+3. O token foi removido dos arquivos ativos, mas remova-o tambem do historico Git se a politica de seguranca exigir limpeza; apagar apenas a linha atual nao apaga o segredo dos commits anteriores.
 4. Verifique os logs do provedor para uso nao reconhecido.
 
 A integracao ChatPro ainda precisa ser migrada integralmente para ler `CHATPRO_API_TOKEN` do ambiente e seus endpoints precisam exigir sessao autenticada. Nao considere a integracao protegida ate concluir esses passos.
 
 ## Itens que ainda exigem validacao
 
-- Confirmar que todos os endpoints em `api/` exigem autenticacao e autorizacao apropriada.
+- Revisar autorizacao por perfil (`GER`, `ATD`, `MED`) em cada endpoint; os endpoints exigem sessao autenticada, mas ainda nao aplicam uma matriz de permissao por acao.
 - Validar a tabela `recuvery`, indices, unicidade dos tokens e politica de limpeza de tokens expirados.
 - Adicionar protecao CSRF nas operacoes autenticadas que alteram dados.
 - Revisar controle de acesso por perfil (`GER`, `ATD`, `MED`) em cada operacao, nao apenas na exibicao dos menus.
