@@ -1,4 +1,7 @@
 <?php
+$chatproToken = getenv('CHATPRO_API_TOKEN');
+if (!$chatproToken) { http_response_code(503); exit('Integracao ChatPro nao configurada.'); }
+
 require_once __DIR__ . '/../auth.php';
 app_require_login(true);
 
@@ -14,7 +17,7 @@ curl_setopt_array($curl, [
   CURLOPT_CUSTOMREQUEST => "POST",
   CURLOPT_POSTFIELDS => "{\"button\":[{\"id\":\"\\\"1\\\"\",\"text\":\"Clique Aqui\"},{\"id\":\"\\\"2\\\"\",\"text\":\"Teste API\"}],\"number\":\"31999195336\",\"message\":\"Botao Teste\",\"footer\":\"Botao de teste AP\"}",
   CURLOPT_HTTPHEADER => [
-    "Authorization: 9ff9f5c4f95376455fdeae1890735260",
+    "Authorization: " . $chatproToken,
     "accept: application/json",
     "content-type: application/json"
   ],
