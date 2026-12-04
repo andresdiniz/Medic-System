@@ -1,4 +1,6 @@
 <?php
+$chatproToken = getenv('CHATPRO_API_TOKEN');
+if (!$chatproToken) { http_response_code(503); exit('Integracao ChatPro nao configurada.'); }
 
 $curl = curl_init();
 
@@ -12,7 +14,7 @@ curl_setopt_array($curl, [
   CURLOPT_CUSTOMREQUEST => "POST",
   CURLOPT_POSTFIELDS => "{\"number\":\"31999195336\",\"url\":\"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Image_created_with_a_mobile_phone.png/800px-Image_created_with_a_mobile_phone.png\",\"caption\":\"Envio de Arquivos API\"}",
   CURLOPT_HTTPHEADER => [
-    "Authorization: 9ff9f5c4f95376455fdeae1890735260",
+    "Authorization: " . $chatproToken,
     "accept: application/json",
     "content-type: application/json"
   ],
