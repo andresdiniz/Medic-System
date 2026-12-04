@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../auth.php';
 app_require_login(true);
 
+require_once __DIR__ . '/../auth.php';
+app_require_login(true);
+
 $chatproToken = getenv('CHATPRO_API_TOKEN');
 if (!$chatproToken) { http_response_code(503); exit('Integracao ChatPro nao configurada.'); }
 
