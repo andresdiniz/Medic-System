@@ -107,14 +107,15 @@ try {
                                         <h1 class="h4 text-gray-900 mb-4">Redefinição de senha</h1>
                                     </div>
                                     <form action="" method="post" class="user">
+                                        <?php if ($erro !== ""): ?><p class="text-danger" role="alert"><?php echo htmlspecialchars($erro, ENT_QUOTES, "UTF-8"); ?></p><?php endif; ?>
                                         <div class="form-group row">
                                     <div class="col-sm-6 mb-3 mb-sm-0">
                                         <input type="password" class="form-control form-control-user"
-                                            id="exampleInputPassword1" name="passwd1" placeholder="Password">
+                                            id="exampleInputPassword1" name="passwd1" placeholder="Password" minlength="12" maxlength="4096" required autocomplete="new-password">
                                     </div>
                                     <div class="col-sm-6">
                                         <input type="password" class="form-control form-control-user"
-                                            id="exampleInputPassword2" name="passwd2" placeholder="Repeat Password" autocomplete="new-password" onchange="checkigual()">
+                                            id="exampleInputPassword2" name="passwd2" placeholder="Repeat Password" minlength="12" maxlength="4096" required autocomplete="new-password" onchange="checkigual()">
                                     </div>
                                         <div class="custom-control custom-checkbox small">
                                             <input type="checkbox" class="custom-control-input" id="showSenha" autocomplete="new-password" onchange="exibirOcultarSenha()">
@@ -169,15 +170,7 @@ function checkigual() {
   }
 }
 
-function recebe() {
-    var retorno = <?php echo json_encode($return); ?>;
-
-    if (!retorno) {
-    window.alert("Token inválido ou expirado!");
-    window.location.href='login.php';
-    }
-}
-    if ( window.history.replaceState ) {
+if (window.history.replaceState) {
         window.history.replaceState( null, null, window.location.href );
         }
 </script>
