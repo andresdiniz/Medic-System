@@ -1,63 +1,70 @@
 <?php
-    require 'conexao.php';
-    $mysqli = conectadb();
-// Obter o token enviado através da URL
-    $token = $_GET['token'];
-    $senha1 = $_POST['passwd1'];
-    $senha2 = $_POST['passwd2'];
-    $hash1 = password_hash($senha1, PASSWORD_DEFAULT);
-    $hash2 = password_hash($senha2, PASSWORD_DEFAULT);
-    $botao = $_POST['envia'];
+require_once __DIR__ . '/conexao.php';
 
-    // Executar uma consulta para buscar o token e a data de expiração na tabela de tokens de recuperação de senha
-    $query = "SELECT email,dataexpiracao FROM recuvery WHERE token = ?";
-    $stmt = $mysqli->stmt_init();
-    $stmt->prepare($query);
+$token = trim((string) ($_GET['token'] ?? ''));
+$erro = '';
+
+if ($token === '' || strlen($token) > 128) {
+    http_response_code(400);
+    exit('Link de recuperacao invalido.');
+}
+
+try {
+    $mysqli = conectadb();
+    $stmt = $mysqli->prepare('SELECT email, dataexpiracao FROM recuvery WHERE token = ? LIMIT 1');
     $stmt->bind_param('s', $token);
     $stmt->execute();
-    $result = $stmt->get_result();
-    while ($row = $result->fetch_assoc()){
-        $dataexpiracao = $row["dataexpiracao"];
-        $email = $row['email'];
-    }
-    date_default_timezone_set('America/Sao_Paulo');
-    $data_agora = date('Y-m-d H:i:s', time());
+    $recuperacao = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 
-    if ($result->num_rows > 0) {
-        if($dataexpiracao<=$data_agora){
-        // Verificar se o token foi encontrado na tabela
-        if (isset($botao)) {
-            echo "Botao clicado";
-            if ($senha1 == $senha2){
-                $insert = "UPDATE user SET senha = ? where email = ?";
-                $stmt = $mysqli->prepare($insert);
-                $stmt->bind_param("ss", $hash1, $email);
-                if ($stmt->execute()) {
-                    echo ("<script language='javascript' type='text/javascript'>
-                    alert('Alterado com sucesso');window.location
-                    .href='login.html';</script>");
-                    die();
-                } else {
-                    echo "Error: " . $insert . "<br>" . mysqli_error($mysqli);
-                }
-            }else{
-            echo "As senhas nao conferem";
+    // O token so pode ser usado enquanto a data de expiracao estiver no futuro.
+    $valido = $recuperacao
+        && strtotime((string) $recuperacao['dataexpiracao']) > time();
+
+    if (!$valido) {
+        http_response_code(400);
+        exit('Link de recuperacao invalido ou expirado.');
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['envia'])) {
+        $senha1 = (string) ($_POST['passwd1'] ?? '');
+        $senha2 = (string) ($_POST['passwd2'] ?? '');
+
+        if (strlen($senha1) < 12 || strlen($senha1) > 4096) {
+            $erro = 'A senha deve ter pelo menos 12 caracteres.';
+        } elseif (!hash_equals($senha1, $senha2)) {
+            $erro = 'As senhas nao conferem.';
+        } else {
+            $hash = password_hash($senha1, PASSWORD_DEFAULT);
+            $mysqli->begin_transaction();
+
+            $update = $mysqli->prepare('UPDATE user SET senha = ? WHERE email = ?');
+            $update->bind_param('ss', $hash, $recuperacao['email']);
+            $update->execute();
+
+            if ($update->affected_rows < 1) {
+                $mysqli->rollback();
+                $erro = 'Nao foi possivel atualizar a senha.';
+            } else {
+                // Tokens de recuperacao sao descartados apos uso bem-sucedido.
+                $delete = $mysqli->prepare('DELETE FROM recuvery WHERE token = ?');
+                $delete->bind_param('s', $token);
+                $delete->execute();
+                $mysqli->commit();
+                header('Location: login.html?senha=alterada');
+                exit;
             }
+            $update->close();
         }
-        
-    }else {
-        echo ("<script language='javascript' type='text/javascript'>
-        alert('Email não localizado na base de usuarios, verifique!');window.location
-        .href='login.html';</script>");
-        die();
     }
-}else{
-        echo ("<script language='javascript' type='text/javascript'>
-        alert('Link Expirado');window.location
-        .href='login.html';</script>");
-        die();
-    }
+    $mysqli->close();
+} catch (Throwable $exception) {
+    error_log('Medic-System password reset failed: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Nao foi possivel processar a recuperacao neste momento.');
+}
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
