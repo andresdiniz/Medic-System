@@ -1,65 +1,37 @@
-# [Start Bootstrap - SB Admin 2](https://startbootstrap.com/theme/sb-admin-2/)
+# Medic-System
 
-[SB Admin 2](https://startbootstrap.com/theme/sb-admin-2/) is an open source admin dashboard theme for [Bootstrap](https://getbootstrap.com/) created by [Start Bootstrap](https://startbootstrap.com/).
+Sistema web administrativo para clinica, desenvolvido em PHP e MySQL, com interface baseada no SB Admin 2.
 
-For the legacy Bootstrap 3 version of this theme, you can view the [last stable release](https://github.com/StartBootstrap/startbootstrap-sb-admin-2/releases/tag/v3.3.7%2B1) of SB Admin 2 for Bootstrap 3.
+## Requisitos
 
-## Preview
+- PHP com extensoes `mysqli` e `curl`.
+- MySQL/MariaDB.
+- Servidor web configurado para executar PHP.
+- HTTPS em qualquer ambiente acessivel pela internet.
+- Credenciais e tokens fornecidos por variaveis de ambiente.
 
-[![SB Admin 2 Preview](https://assets.startbootstrap.com/img/screenshots/themes/sb-admin-2.png)](https://startbootstrap.github.io/startbootstrap-sb-admin-2/)
+## Configuracao
 
-**[Launch Live Preview](https://startbootstrap.github.io/startbootstrap-sb-admin-2/)**
+1. Configure um banco de dados MySQL e importe o esquema/tabelas usados pela aplicacao. O esquema nao esta versionado neste repositorio; obtenha-o da instalacao atual antes de implantar.
+2. Crie um usuario MySQL exclusivo para a aplicacao. Nao use `root`.
+3. Configure no ambiente do PHP as variaveis documentadas em [`.env.example`](.env.example): `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `APP_BASE_URL` e `CHATPRO_API_TOKEN`.
+4. Configure o token ChatPro novo no ambiente do servidor. O valor antigo foi encontrado em arquivos historicos do repositorio e deve ser revogado/rotacionado.
+5. Aponte o document root para a pasta da aplicacao e habilite HTTPS.
+6. Acesse `login.html`.
 
-## Status
+> O arquivo `.env.example` e apenas um modelo. O PHP nao carrega automaticamente arquivos `.env`; configure as variaveis no painel/servico do servidor ou use um carregador de ambiente seguro fora do document root. Nunca versione credenciais reais.
 
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/StartBootstrap/startbootstrap-sb-admin-2/master/LICENSE)
-[![npm version](https://img.shields.io/npm/v/startbootstrap-sb-admin-2.svg)](https://www.npmjs.com/package/startbootstrap-sb-admin-2)
-[![Build Status](https://travis-ci.org/StartBootstrap/startbootstrap-sb-admin-2.svg?branch=master)](https://travis-ci.org/StartBootstrap/startbootstrap-sb-admin-2)
-[![dependencies Status](https://david-dm.org/StartBootstrap/startbootstrap-sb-admin-2/status.svg)](https://david-dm.org/StartBootstrap/startbootstrap-sb-admin-2)
-[![devDependencies Status](https://david-dm.org/StartBootstrap/startbootstrap-sb-admin-2/dev-status.svg)](https://david-dm.org/StartBootstrap/startbootstrap-sb-admin-2?type=dev)
+## Autenticacao
 
-## Download and Installation
+- `logar.php` valida as credenciais usando `password_verify()` e cria uma sessao PHP no servidor.
+- `auth.php` centraliza os parametros de sessao, expiracao por inatividade e encerramento.
+- `permissoes.php` protege as paginas administrativas.
+- `logout.php` encerra a sessao no servidor.
+- Os endpoints de integracao em `api/` exigem uma sessao autenticada e leem o token ChatPro de `CHATPRO_API_TOKEN`.
+- A recuperacao de senha usa token com validade limitada e o token e descartado apos o uso.
 
-To begin using this template, choose one of the following options to get started:
+## Seguranca e homologacao
 
-* [Download the latest release on Start Bootstrap](https://startbootstrap.com/theme/sb-admin-2/)
-* Install via npm: `npm i startbootstrap-sb-admin-2`
-* Clone the repo: `git clone https://github.com/StartBootstrap/startbootstrap-sb-admin-2.git`
-* [Fork, Clone, or Download on GitHub](https://github.com/StartBootstrap/startbootstrap-sb-admin-2)
+Leia [SECURITY.md](SECURITY.md) antes de publicar. A revisao atual corrige problemas importantes, mas ainda exige homologacao com o banco real, revisao de permissoes por perfil, protecao CSRF nas operacoes mutaveis e verificacao das rotinas de dados pessoais/de saude.
 
-## Usage
-
-After installation, run `npm install` and then run `npm start` which will open up a preview of the template in your default browser, watch for changes to core template files, and live reload the browser when changes are saved. You can view the `gulpfile.js` to see which tasks are included with the dev environment.
-
-### Gulp Tasks
-
-* `gulp` the default task that builds everything
-* `gulp watch` browserSync opens the project in your default browser and live reloads when changes are made
-* `gulp css` compiles SCSS files into CSS and minifies the compiled CSS
-* `gulp js` minifies the themes JS file
-* `gulp vendor` copies dependencies from node_modules to the vendor directory
-
-You must have npm installed globally in order to use this build environment. This theme was built using node v11.6.0 and the Gulp CLI v2.0.1. If Gulp is not running properly after running `npm install`, you may need to update node and/or the Gulp CLI locally.
-
-## Bugs and Issues
-
-Have a bug or an issue with this template? [Open a new issue](https://github.com/StartBootstrap/startbootstrap-sb-admin-2/issues) here on GitHub or leave a comment on the [template overview page at Start Bootstrap](https://startbootstrap.com/theme/sb-admin-2/).
-
-## About
-
-Start Bootstrap is an open source library of free Bootstrap templates and themes. All of the free templates and themes on Start Bootstrap are released under the MIT license, which means you can use them for any purpose, even for commercial projects.
-
-* <https://startbootstrap.com>
-* <https://twitter.com/SBootstrap>
-
-Start Bootstrap was created by and is maintained by **[David Miller](https://davidmiller.io/)**.
-
-* <https://davidmiller.io>
-* <https://twitter.com/davidmillerhere>
-* <https://github.com/davidtmiller>
-
-Start Bootstrap is based on the [Bootstrap](https://getbootstrap.com/) framework created by [Mark Otto](https://twitter.com/mdo) and [Jacob Thorton](https://twitter.com/fat).
-
-## Copyright and License
-
-Copyright 2013-2021 Start Bootstrap LLC. Code released under the [MIT](https://github.com/StartBootstrap/startbootstrap-resume/blob/master/LICENSE) license.
+Nao foi possivel executar a aplicacao, validar o esquema do banco ou testar integracoes externas durante a revisao. Portanto, nao considere este repositorio homologado para producao ate concluir os testes em ambiente separado.
