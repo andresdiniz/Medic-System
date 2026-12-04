@@ -12,6 +12,8 @@
 - `redefinir-senha.php` agora rejeita tokens expirados e elimina o token apos uma troca de senha bem-sucedida.
 - Foi adicionado `.env.example`; valores reais devem ficar somente no ambiente do servidor.
 - Os endpoints PHP da integracao ChatPro e `autoloader.php` agora exigem sessao autenticada e leem `CHATPRO_API_TOKEN` do ambiente.
+- A opcao antiga de lembrar dados armazenava a senha em `localStorage`; foi removida e o script agora limpa os valores legados do navegador.
+- A chave de validacao de e-mail que estava no JavaScript tambem foi removida do codigo ativo.
 - O fluxo de recuperacao usa `APP_BASE_URL`, evita revelar se um e-mail esta cadastrado e rejeita tokens expirados ou ja utilizados.
 
 ## Configuracao obrigatoria no servidor
@@ -30,6 +32,7 @@ A revisao encontrou um token de acesso do ChatPro gravado diretamente em arquivo
 2. Configure o token novo como variavel de ambiente `CHATPRO_API_TOKEN` no servidor.
 3. O token foi removido dos arquivos ativos, mas remova-o tambem do historico Git se a politica de seguranca exigir limpeza; apagar apenas a linha atual nao apaga o segredo dos commits anteriores.
 4. Verifique os logs do provedor para uso nao reconhecido.
+5. A chave antiga do servico de validacao de e-mail tambem esteve versionada no JavaScript; revogue/rotacione-a no provedor correspondente.
 
 A integracao ChatPro ainda precisa ser migrada integralmente para ler `CHATPRO_API_TOKEN` do ambiente e seus endpoints precisam exigir sessao autenticada. Nao considere a integracao protegida ate concluir esses passos.
 
