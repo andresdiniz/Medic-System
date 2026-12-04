@@ -14,7 +14,7 @@ Sistema web administrativo para clinica, desenvolvido em PHP e MySQL, com interf
 
 1. Configure um banco de dados MySQL e importe o esquema/tabelas usados pela aplicacao. O esquema nao esta versionado neste repositorio; obtenha-o da instalacao atual antes de implantar.
 2. Crie um usuario MySQL exclusivo para a aplicacao. Nao use `root`.
-3. Configure no ambiente do PHP as variaveis documentadas em [`.env.example`](.env.example): `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `APP_BASE_URL` e `CHATPRO_API_TOKEN`.
+3. Configure no ambiente do PHP as variaveis documentadas em [`.env.example`](.env.example): `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `APP_BASE_URL` e `CHATPRO_API_TOKEN` e `PORTAL_TRANSPARENCIA_API_KEY`.
 4. Configure o token ChatPro novo no ambiente do servidor. O valor antigo foi encontrado em arquivos historicos do repositorio e deve ser revogado/rotacionado.
 5. Aponte o document root para a pasta da aplicacao e habilite HTTPS.
 6. Acesse `login.html`.
